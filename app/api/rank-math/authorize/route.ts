@@ -1,9 +1,11 @@
 import { readState } from "@/lib/store";
-import { hasSeoCapability } from "@/lib/security";
+import { authorizeAdmin, hasSeoCapability } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  const unauthorized = authorizeAdmin(request);
+  if (unauthorized) return unauthorized;
   const url = new URL(request.url);
   const role = url.searchParams.get("role") || "subscriber";
   const capability = url.searchParams.get("capability") || "dashboard";

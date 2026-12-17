@@ -111,7 +111,7 @@ The local filesystem implementation is for development only and should not be tr
 Environment integration points include:
 
 - external provider endpoints
-- `RANK_MATH_ADMIN_TOKEN` (required in production; admin changes are refused without it)
+- `RANK_MATH_ADMIN_TOKEN` (required in production). The dashboard asks for it and keeps a signed, HTTP-only session cookie for 12 hours; API clients can send it as a Bearer token. Use a long random value, and change it to end every session
 - `INDEXNOW_KEY`
 - `CRON_SECRET`
 - applicable Google Search Console / Analytics credentials

@@ -3,6 +3,7 @@ import { allEntities, WORDPRESS_TO_NEXT_EQUIVALENTS, type SeoEntity } from "@/li
 import { readState } from "@/lib/store";
 import { createEntityMetadata, createEntitySchema } from "@/lib/seo/entity-metadata";
 import { entitySite } from "@/lib/entity-runtime";
+import { authorizeAdmin } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,8 @@ export async function GET(request: Request) {
   const slug = searchParams.get("slug");
 
   if (resource === "custom-fields") {
+    const unauthorized = authorizeAdmin(request);
+    if (unauthorized) return unauthorized;
     return NextResponse.json({
       content: state.content.map((item) => ({ id: item.id, title: item.title, customFields: item.customFields ?? {} })),
       entities: allEntities(state.adapterData).map((item) => ({ kind: item.kind, slug: item.slug, customFields: item.customFields })),

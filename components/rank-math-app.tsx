@@ -59,18 +59,48 @@ export function RankMathApp() {
   const [state, setState] = useState<RuntimeState | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [signInError, setSignInError] = useState("");
+  const [needsSignIn, setNeedsSignIn] = useState(false);
 
   const loadState = async () => {
     const response = await fetch("/api/rank-math/state", { cache: "no-store" });
+    if (!response.ok) {
+      setState(null);
+      setNeedsSignIn(true);
+      // 401 simply means "not signed in yet"; anything else needs explaining.
+      if (response.status !== 401) setSignInError((await response.json().catch(() => null))?.error || "The dashboard could not be loaded.");
+      return;
+    }
+    setNeedsSignIn(false);
     setState(await response.json());
   };
 
   useEffect(() => { void loadState(); }, []);
 
+  const signIn = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSignInError("");
+    const token = new FormData(event.currentTarget).get("token");
+    const response = await fetch("/api/rank-math/session", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }),
+    });
+    if (!response.ok) {
+      setSignInError((await response.json().catch(() => null))?.error || "Sign-in failed.");
+      return;
+    }
+    await loadState();
+  };
+
+  const signOut = async () => {
+    await fetch("/api/rank-math/session", { method: "DELETE" });
+    await loadState();
+  };
+
   const mutate = async (command: Record<string, unknown>, message?: string) => {
     const response = await fetch("/api/rank-math/state", {
       method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(command),
     });
+    if (response.status === 401) { setState(null); setNeedsSignIn(true); }
     if (!response.ok) throw new Error((await response.json()).error || "The change could not be saved.");
     const nextState = await response.json() as RuntimeState;
     setState(nextState);
@@ -89,6 +119,14 @@ export function RankMathApp() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  if (needsSignIn) return (
+    <form className="rm-loader" onSubmit={signIn}>
+      <label htmlFor="rm-token">Admin token</label>
+      <input id="rm-token" name="token" type="password" autoComplete="current-password" required />
+      <button className="button primary" type="submit">Sign in</button>
+      {signInError && <p role="alert">{signInError}</p>}
+    </form>
+  );
   if (!state) return <div className="rm-loader"><LoaderCircle className="spin" /><span>Loading Rank Math SEO…</span></div>;
 
   return (
@@ -125,6 +163,7 @@ export function RankMathApp() {
           <div className="header-actions">
             <a href="/api/rank-math/export" className="button secondary">Export</a>
             <button className="icon-button" onClick={() => void loadState()} title="Refresh"><RefreshCw size={17} /></button>
+            <button className="button secondary" onClick={() => void signOut()}>Sign out</button>
             <button className="account-button"><span className={state.connected ? "connection on" : "connection"} /> {state.connected ? "Connected" : "Connect"} <ChevronDown size={14} /></button>
           </div>
         </div>

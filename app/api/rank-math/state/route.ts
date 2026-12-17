@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { readState, resetState, writeState } from "@/lib/store";
 import type { ContentRecord, RedirectRecord, RuntimeState } from "@/lib/rank-math";
-import { authorizeAdminMutation } from "@/lib/security";
+import { authorizeAdmin, authorizeAdminMutation } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,9 @@ type StateCommand =
   | { action: "import"; state: Partial<RuntimeState> }
   | { action: "reset" };
 
-export async function GET() {
+export async function GET(request: Request) {
+  const unauthorized = authorizeAdmin(request);
+  if (unauthorized) return unauthorized;
   return NextResponse.json(await readState(), {
     headers: { "Cache-Control": "no-store" },
   });
