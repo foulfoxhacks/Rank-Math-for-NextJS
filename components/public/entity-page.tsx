@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/seo/json-ld";
 import { entityPath, type SeoEntity } from "@/lib/adapters";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 
@@ -8,7 +9,7 @@ export function EntityPage({ entity, schema, source }: { entity: SeoEntity; sche
   const path = entityPath(entity);
   const collectionPath = `/${path.split("/").filter(Boolean)[0]}`;
   return <main className={`entity-public entity-${entity.kind}`}>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
     <nav><a href="/">← SEO dashboard</a><span>Native Next.js {source}</span></nav>
     <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: entity.kind, href: collectionPath }, { name: title, href: path }]} />
     {image && <img className="entity-cover" src={image} alt={title} title={title} loading="eager" />}

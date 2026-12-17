@@ -111,7 +111,7 @@ The local filesystem implementation is for development only and should not be tr
 Environment integration points include:
 
 - external provider endpoints
-- `RANK_MATH_ADMIN_TOKEN`
+- `RANK_MATH_ADMIN_TOKEN` (required in production; admin changes are refused without it)
 - `INDEXNOW_KEY`
 - `CRON_SECRET`
 - applicable Google Search Console / Analytics credentials

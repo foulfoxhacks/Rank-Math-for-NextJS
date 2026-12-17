@@ -3,6 +3,7 @@ import type { RuntimeState } from "@/lib/rank-math";
 export function authorizeAdminMutation(request: Request): Response | null {
   const expectedToken = process.env.RANK_MATH_ADMIN_TOKEN;
   const suppliedToken = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || request.headers.get("x-rank-math-token");
+  if (!expectedToken && process.env.NODE_ENV === "production") return Response.json({ error: "RANK_MATH_ADMIN_TOKEN is required in production." }, { status: 503 });
   if (expectedToken && suppliedToken !== expectedToken) return Response.json({ error: "Unauthorized mutation." }, { status: 401 });
 
   const origin = request.headers.get("origin");

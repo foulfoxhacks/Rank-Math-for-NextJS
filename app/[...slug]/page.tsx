@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/seo/json-ld";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { readState, writeState } from "@/lib/store";
@@ -42,7 +43,7 @@ export default async function PublicContentPage({ params }: PageProps) {
       const existing = state.monitor404.find((item) => item.uri === path);
       state.monitor404 = existing
         ? state.monitor404.map((item) => item.id === existing.id ? { ...item, hits: item.hits + 1, accessTime: new Date().toISOString() } : item)
-        : [{ id: crypto.randomUUID(), uri: path, hits: 1, accessTime: new Date().toISOString(), referrer: "Direct", userAgent: "Next.js request" }, ...state.monitor404];
+        : [{ id: crypto.randomUUID(), uri: path, hits: 1, accessTime: new Date().toISOString(), referrer: "Direct", userAgent: "Next.js request" }, ...state.monitor404].slice(0, 500);
       await writeState(state);
     }
     notFound();
@@ -50,7 +51,7 @@ export default async function PublicContentPage({ params }: PageProps) {
   const site = { name: String(state.settings.website_name || "Example Company"), baseUrl: String(state.settings.local_url || "https://example.com").replace(/\/$/, "") };
   const schema = createSchemaGraph(asDraft(content), site);
   return <main style={{ maxWidth: 780, margin: "70px auto", padding: "0 24px", fontFamily: "system-ui, sans-serif", lineHeight: 1.7 }}>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
     <a href="/" style={{ color: "#069de3" }}>← Rank Math dashboard</a>
     <Breadcrumbs items={[{ name: "Home", href: "/" }, ...content.path.split("/").filter(Boolean).map((segment, index, parts) => ({ name: index === parts.length - 1 ? content.title : segment, href: `/${parts.slice(0, index + 1).join("/")}` }))]} />
     <p style={{ marginTop: 38, color: "#636eb9", textTransform: "uppercase", letterSpacing: ".08em", fontSize: 12 }}>{content.type} · SEO score {content.score}/100</p>
